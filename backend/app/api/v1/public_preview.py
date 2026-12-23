@@ -1,4 +1,7 @@
 """Read-only projection of a fixed slice of the active published archive."""
+from collections.abc import Sequence
+from typing import Any
+
 from fastapi import APIRouter, Depends, Response
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -68,7 +71,7 @@ async def collection_preview(
                    if article_id in projected}
         if indices:
             road = PublishedCityRoadRow
-            roads = (await db.scalars(select(road.payload).where(
+            roads: Sequence[list[Any]] = (await db.scalars(select(road.payload).where(
                 road.run_id == release,
                 road.payload[0].as_integer().in_(indices),
                 road.payload[1].as_integer().in_(indices),
