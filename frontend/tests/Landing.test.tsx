@@ -8,8 +8,8 @@ describe('honest landing statistics', () => {
     const fetch = mockApi(() => { throw new Error('Anonymous landing must not fetch private workspace data'); });
     renderWithClient(<Landing />);
     expect(fetch).not.toHaveBeenCalled();
-    expect(screen.getByText('Sign in to view articles and collection data.')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Sign in to explore' }).getAttribute('href')).toBe('#/signin');
+    expect(screen.getByText(/Browse the public preview without signing in/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Explore the public preview' }).getAttribute('href')).toBe('#/preview');
     expect(screen.queryByText('Connecting to real dashboard metrics…')).toBeNull();
     expect(within(screen.getByText('claims indexed').parentElement!).getByText('—')).toBeTruthy();
   });
