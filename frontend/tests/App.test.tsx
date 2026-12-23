@@ -20,6 +20,6 @@ describe('App Component', () => {
     );
     expect(screen.getByText('GMEE')).toBeDefined();
     expect(screen.getByRole('heading', { name: 'Find a story. Look closer.' })).toBeDefined();
-    expect(screen.getByRole('link', { name: 'Sign in to explore' }).getAttribute('href')).toBe('#/signin');
+    expect(screen.getByRole('link', { name: 'Explore the public preview' }).getAttribute('href')).toBe('#/preview');
   });
 });

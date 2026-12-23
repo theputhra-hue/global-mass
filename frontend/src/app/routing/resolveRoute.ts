@@ -7,6 +7,14 @@ export type Destination = RouteDestination;
 
 /** Resolve existing hashes without fetching data or changing browser/session state. */
 export function resolveRoute(hash: string): ResolvedAppRoute {
+  const [path, query] = hash.split('?', 2);
+  if (path === '#/preview' || path === '#/preview/map' || path.startsWith('#/preview/articles/')) {
+    return {
+      kind: 'public-preview', dashboard: false, raw: hash.slice(2),
+      view: path === '#/preview' ? 'browse' : path === '#/preview/map' ? 'map' : 'article',
+      articleId: path.split('/')[3], fromMap: new URLSearchParams(query).get('from') === 'map',
+    };
+  }
   const raw = hash === '#/project' ? 'project'
     : hash.startsWith('#/dashboard') || hash.startsWith('#/signin') ? hash.slice(2) : 'landing';
   const pathname = raw.split('?')[0];

@@ -40,7 +40,7 @@ export function Landing() {
           <p className="text-[11px] uppercase tracking-widest text-hermes-red-bright">A research collection of news articles</p>
           <h1 className="font-display text-5xl md:text-7xl leading-tight">Find a story.<br /><span className="text-hermes-red-bright">Look closer.</span></h1>
           <p className="text-sm md:text-base leading-relaxed text-hermes-bone/75 max-w-xl">Search collected news articles, open a report, and inspect the statements extracted from it. Follow the original source to read the full story.</p>
-          <a href={user ? '#/dashboard' : '#/signin'} className="btn-brutal">{user ? 'Explore the collection' : 'Sign in to explore'} <ArrowRight className="w-4 h-4" /></a>
+          <a href={user ? '#/dashboard' : '#/preview'} className="btn-brutal">{user ? 'Explore the collection' : 'Explore the public preview'} <ArrowRight className="w-4 h-4" /></a>
           <p className="text-xs text-hermes-bone/55">{runtime.mode === 'published' ? 'A published archive. New AI analysis runs on the developers’ PC.' : 'Search the available collection. Analysis and tool availability depend on the workspace.'}</p>
         </div>
         <div className="relative hidden lg:block w-full max-w-[330px] aspect-square mx-auto" aria-hidden="true"><AsciiGlobe className="absolute inset-0" /><span className="absolute bottom-0 text-[9px] uppercase tracking-widest text-hermes-bone/40">decorative globe · not a data visualization</span></div>
@@ -56,7 +56,7 @@ export function Landing() {
       </section>
       <section className="max-w-7xl mx-auto px-4 md:px-8 pb-12 space-y-5">
         <details className="border border-hermes-bone/20 p-5"><summary className="cursor-pointer text-sm">More about the project &amp; technical details</summary><div className="pt-5 space-y-5"><p className="text-sm text-hermes-bone/65">GMEE stands for Global Misinformation Evolution Engine. It supports research into differences between reports. Technical tools, methods and authored analyzer controls are available separately.</p><a href="#/project" className="btn-outline-dark">Try engineering controls <ArrowRight className="w-4 h-4" /></a>
-          {!user && <p className="text-xs">Sign in to view articles and collection data.</p>}
+          {!user && <p className="text-xs">Browse the public preview without signing in. Approved accounts can explore the full collection.</p>}
           {user && dashboard.isPending && <p role="status" className="text-xs">Connecting to real dashboard metrics…</p>}
           {user && dashboard.isError && <QueryError title="Dashboard metrics unavailable" error={dashboard.error} onRetry={() => dashboard.refetch()} />}
           <dl className="grid grid-cols-2 md:grid-cols-4 gap-5">{stats.map(([label, value]) => <div key={label}><dt className="text-[10px] uppercase text-hermes-bone/55">{label}</dt><dd className="font-display text-2xl mt-2">{value}</dd></div>)}</dl>
