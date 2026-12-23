@@ -26,6 +26,7 @@ from app.api.v1 import (
     operations,
     preprocessing,
     project,
+    public_preview,
     publication_export,
     publications,
     verdicts,
@@ -104,6 +105,7 @@ def create_app() -> FastAPI:
     api_router.include_router(alerts.router, prefix="/alerts", tags=["Alerts"])
     api_router.include_router(casebook.router, prefix="/casebook", tags=["Casebook"])
     public_router.include_router(project.router, prefix="/project", tags=["Project"])
+    public_router.include_router(public_preview.router, prefix="/preview", tags=["Public preview"])
     api_router.include_router(eval.router, prefix="/eval", tags=["Evaluation"])
     api_router.include_router(publications.router, prefix="/publications", tags=["Developer uploads"])
     api_router.include_router(publication_export.router, prefix="/developer", tags=["Local publication export"])

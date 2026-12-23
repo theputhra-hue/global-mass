@@ -18,6 +18,7 @@ from app.api.v1 import (
     auth,
     casebook,
     project,
+    public_preview,
     publications,
     published,
 )
@@ -53,6 +54,7 @@ def create_cloud_app() -> FastAPI:
         app.include_router(router, prefix="/api/v1" + prefix,
                            dependencies=[] if prefix in {"/auth", "/project"} else [Depends(require_data_access)])
     app.include_router(account_access.router, prefix="/api/v1/developer")
+    app.include_router(public_preview.router, prefix="/api/v1/preview")
 
     @app.get("/api/v1/capabilities")
     async def capabilities() -> dict[str, Any]:
