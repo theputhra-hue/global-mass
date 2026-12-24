@@ -8,6 +8,7 @@ export type Destination = RouteDestination;
 /** Resolve existing hashes without fetching data or changing browser/session state. */
 export function resolveRoute(hash: string): ResolvedAppRoute {
   const [path, query] = hash.split('?', 2);
+  if (path === '#/results') return { kind: 'public-results', dashboard: false, raw: hash.slice(2) };
   if (path === '#/preview/topics/ram-prices' || path === '#/preview/topics/ram-prices/changes') {
     return {
       kind: 'public-ram-prices', dashboard: false, raw: hash.slice(2),

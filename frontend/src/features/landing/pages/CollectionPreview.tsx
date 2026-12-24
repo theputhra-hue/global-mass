@@ -6,6 +6,7 @@ import type { CityScene } from '../../graph/lib/cityScene';
 import { fetchPublicPreview, type PreviewArticle, type PreviewCollection } from '../../../shared/api/publicPreview';
 import { QueryError } from '../../../shared/ui/QueryError';
 import { ramPriceTopicHref } from '../data/ramPriceInvestigation';
+import { sourceUrl } from '../coverage';
 
 const pageSize = 20;
 const preview = '#/preview';
@@ -19,16 +20,6 @@ function articleDate(article: PreviewArticle) {
   return article.published_at
     ? new Date(article.published_at).toLocaleDateString(undefined, { dateStyle: 'medium', timeZone: 'UTC' })
     : 'Publication date unavailable';
-}
-
-function sourceUrl(value: string | null) {
-  if (!value) return null;
-  try {
-    const url = new URL(value);
-    return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url.href : null;
-  } catch {
-    return null;
-  }
 }
 
 function ArticlePreview({ article, topic, back }: { article: PreviewArticle; topic?: string; back: string }) {
@@ -132,7 +123,10 @@ export function CollectionPreview({ view, articleId, fromMap }: { view: 'browse'
   return <div className="min-h-screen bg-hermes-ink text-hermes-bone font-mono">
     <header className="border-b border-hermes-bone/15 px-4 md:px-8 py-5 flex justify-between items-center gap-4">
       <a href="#/" className="font-display text-3xl">GMEE</a>
-      <a href="#/signin" className="btn-outline-dark">Sign in</a>
+      <div className="flex items-center gap-4">
+        <a href="#/results" className="text-sm hover:underline">Results</a>
+        <a href="#/signin" className="btn-outline-dark">Sign in</a>
+      </div>
     </header>
     <main id="main-content" className="max-w-7xl mx-auto p-4 md:p-8 space-y-6">
       <div className="space-y-2">
