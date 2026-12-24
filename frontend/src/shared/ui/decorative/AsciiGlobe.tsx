@@ -171,14 +171,12 @@ export const AsciiGlobe: React.FC<{ className?: string }> = ({ className }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const coordRef = useRef<HTMLSpanElement>(null);
-  const countRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const wrap = wrapRef.current;
     const coordEl = coordRef.current;
-    const countEl = countRef.current;
-    if (!canvas || !wrap || !coordEl || !countEl) return;
+    if (!canvas || !wrap || !coordEl) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
@@ -207,23 +205,23 @@ export const AsciiGlobe: React.FC<{ className?: string }> = ({ className }) => {
       scanT: 12,
       seed: 7,
       nextArcIn: 1.6,         // seconds until next autonomous arc
-      intercepts: 0,
     };
     const arcs: Arc[] = [];
     const ripples: Ripple[] = [];
 
     /* ------------------------------ sizing ----------------------------- */
-    let W = 0, H = 0, dpr = 1;
+    let W = 0, H = 0, dpr = 1, radius = 0;
 
     const resize = () => {
       const rect = wrap.getBoundingClientRect();
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = Math.max(80, rect.width);
-      H = Math.max(80, rect.height);
+      W = rect.width;
+      H = rect.height;
+      // Animated arcs can extend to 1.24 times the globe radius.
+      radius = Math.max(0, (Math.min(W, H) / 2 - 8) / 1.24);
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
-      canvas.style.width = `${W}px`;
-      canvas.style.height = `${H}px`;
+      coordEl.style.opacity = '0';
     };
     resize();
 
@@ -249,11 +247,12 @@ export const AsciiGlobe: React.FC<{ className?: string }> = ({ className }) => {
     /** screen point -> {model unit vector, lat, lon} or null when missing disc */
     const pick = (px: number, py: number) => {
       const cx = W / 2, cy = H / 2;
-      const R = Math.min(W, H) * 0.42;
+      const R = radius;
+      if (R <= 0) return null;
       const vx = (px - cx) / R;
       const vy = -(py - cy) / R;
       const q = vx * vx + vy * vy;
-      if (q > 1 || R <= 0) return null;
+      if (q > 1) return null;
       const vz = Math.sqrt(1 - q);
 
       const cosT = Math.cos(st.pitch), sinT = Math.sin(st.pitch);
@@ -280,8 +279,8 @@ export const AsciiGlobe: React.FC<{ className?: string }> = ({ className }) => {
         return;
       }
       coordEl.textContent = fmtLatLon(hit.lat, hit.lon);
-      coordEl.style.left = `${Math.min(st.hoverX + 14, W - 110)}px`;
-      coordEl.style.top = `${Math.max(st.hoverY - 26, 6)}px`;
+      coordEl.style.left = `${Math.max(0, Math.min(st.hoverX + 14, W - coordEl.offsetWidth - 6))}px`;
+      coordEl.style.top = `${Math.max(0, Math.min(st.hoverY - 26, H - coordEl.offsetHeight - 6))}px`;
       coordEl.style.opacity = '1';
     };
 
@@ -314,18 +313,7 @@ export const AsciiGlobe: React.FC<{ className?: string }> = ({ className }) => {
         spawnArc(m);
         spawnArc(m);
         spawnArc(m);
-      } else {
-        st.intercepts += 1;
-        paintCount();
       }
-    };
-
-    const paintCount = () => {
-      countEl.textContent = '◉ decorative pulse · not telemetry';
-      countEl.style.color = redBright;
-      window.setTimeout(() => {
-        countEl.style.color = '';
-      }, 420);
     };
 
     /* --------------------------- pointer UX ---------------------------- */
@@ -426,12 +414,13 @@ export const AsciiGlobe: React.FC<{ className?: string }> = ({ className }) => {
     let acc = 0;
 
     const drawFrame = () => {
+      if (radius <= 0) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
 
       const cx = W / 2;
       const cy = H / 2;
-      const R = Math.min(W, H) * 0.42;
+      const R = radius;
       const fontSize = Math.max(9, Math.min(16, R / 22));
       ctx.font = `${fontSize}px "Courier Prime", ui-monospace, monospace`;
       ctx.textAlign = 'center';
@@ -581,13 +570,11 @@ export const AsciiGlobe: React.FC<{ className?: string }> = ({ className }) => {
           }
         }
         if (arc.head >= 1) {
-          // landed → ripple at the destination + intercept credit
+          // A completed arc starts a ripple at its destination.
           ripples.push({
             c: arc.v, ang: 0.02, maxAng: 0.42, speed: 0.55,
             band: 0.05, strength: 0.55,
           });
-          st.intercepts += 1;
-          paintCount();
           arcs.splice(ai, 1);
         }
       }
@@ -693,7 +680,7 @@ export const AsciiGlobe: React.FC<{ className?: string }> = ({ className }) => {
         if (advanced) drawFrame();
       } catch (err) {
         running = false;
-        countEl.textContent = 'ERR: ' + String((err as Error)?.message ?? err).slice(0, 60);
+        console.error('Could not render the decorative globe.', err);
         return;
       }
       raf = requestAnimationFrame(loop);
@@ -744,21 +731,15 @@ export const AsciiGlobe: React.FC<{ className?: string }> = ({ className }) => {
     <div ref={wrapRef} className={className || 'relative'}>
       <canvas
         ref={canvasRef}
-        className="block w-full h-full"
+        className="absolute inset-0 block w-full h-full"
         aria-label="Decorative ASCII globe — drag to rotate, click for an illustration pulse; not live telemetry"
         role="img"
       />
       <span
         ref={coordRef}
-        className="absolute z-20 pointer-events-none font-mono text-[10px] font-bold tracking-widest px-1.5 py-0.5 border border-hermes-red-bright/60 bg-hermes-ink/85 text-hermes-bone transition-opacity duration-150"
+        className="absolute z-20 pointer-events-none whitespace-nowrap font-mono text-[10px] font-bold tracking-widest px-1.5 py-0.5 border border-hermes-red-bright/60 bg-hermes-ink/85 text-hermes-bone transition-opacity duration-150"
         style={{ opacity: 0 }}
       />
-      <span
-        ref={countRef}
-        className="absolute z-20 bottom-2 right-2 font-mono text-[10px] font-bold tracking-widest text-hermes-bone/60 transition-colors duration-500 select-none"
-      >
-        ◉ illustration · not telemetry
-      </span>
     </div>
   );
 };

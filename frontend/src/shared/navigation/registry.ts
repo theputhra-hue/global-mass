@@ -15,6 +15,7 @@ export type ToolPermission = 'public' | 'authenticated' | 'developer';
 export type DetailRoute = NonNullable<ReturnType<typeof parseArticleRoute>>;
 
 export type RouteDestination =
+  | { kind: 'public-ram-prices'; view: 'topic' | 'changes' }
   | { kind: 'public-preview'; view: 'browse' | 'map' | 'article'; articleId?: string; fromMap?: boolean }
   | { kind: 'landing' | 'public-project' | 'signin' | 'help' | 'tools' | 'developer' | 'upload' | 'claims' | 'not-found' }
   | { kind: 'reader'; view: 'home' | 'browse' | 'compare' | 'check' }

@@ -5,6 +5,7 @@ import { topicColor } from '../../graph/lib/articleAtlas';
 import type { CityScene } from '../../graph/lib/cityScene';
 import { fetchPublicPreview, type PreviewArticle, type PreviewCollection } from '../../../shared/api/publicPreview';
 import { QueryError } from '../../../shared/ui/QueryError';
+import { ramPriceTopicHref } from '../data/ramPriceInvestigation';
 
 const pageSize = 20;
 const preview = '#/preview';
@@ -141,6 +142,7 @@ export function CollectionPreview({ view, articleId, fromMap }: { view: 'browse'
       <nav aria-label="Public collection" className="flex flex-wrap gap-3">
         <a className={view !== 'map' ? 'btn-brutal' : 'btn-outline-dark'} aria-current={view !== 'map' ? 'page' : undefined} href={preview}>Browse articles</a>
         <a className={view === 'map' ? 'btn-brutal' : 'btn-outline-dark'} aria-current={view === 'map' ? 'page' : undefined} href={map}>Story map</a>
+        <a className="btn-outline-dark" href={ramPriceTopicHref}>RAM prices investigation</a>
       </nav>
       {result.isPending && <p role="status">Loading the published preview…</p>}
       {result.isError && <QueryError title="Public preview unavailable" error={result.error} onRetry={() => result.refetch()} retrying={result.isFetching} />}
