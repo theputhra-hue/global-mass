@@ -11,7 +11,23 @@ describe('honest landing statistics', () => {
     expect(screen.getByText(/Browse the public preview without signing in/)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Explore the public preview' }).getAttribute('href')).toBe('#/preview');
     expect(screen.queryByText('Connecting to real dashboard metrics…')).toBeNull();
-    expect(within(screen.getByText('claims indexed').parentElement!).getByText('—')).toBeTruthy();
+    expect(screen.queryByText('claims indexed')).toBeNull();
+    const showcase = within(screen.getByRole('region', { name: 'Explore GMEE' }));
+    expect(showcase.getByRole('link', { name: 'Browse articles' }).getAttribute('href')).toBe('#/preview');
+    expect(showcase.getByRole('link', { name: 'Open the Story map' }).getAttribute('href')).toBe('#/preview/map');
+    expect(showcase.getByRole('link', { name: 'Visit Project Lab' }).getAttribute('href')).toBe('#/project');
+    const workspace = within(screen.getByRole('region', { name: 'Inside the workspace' }));
+    const comparison = workspace.getByRole('link', { name: 'Open wording comparison' });
+    expect(comparison.getAttribute('href')).toBe(`#/signin?next=${encodeURIComponent('#/dashboard/compare')}`);
+  });
+  it('offers direct read-only routes to viewers and omits links to editing tools', async () => {
+    mockApi(emptyDashboardApi);
+    signInFixture({ role: 'viewer' });
+    renderWithClient(<Landing />);
+    expect(screen.getByRole('link', { name: 'Open extracted statements' }).getAttribute('href')).toBe('#/dashboard/claims');
+    expect(screen.queryByRole('link', { name: 'Open wording comparison' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Open saved investigations' })).toBeNull();
+    await screen.findByText('3 / 3');
   });
   it('renders real zero counts without fabricated hero fallback counts', async () => {
     mockApi(emptyDashboardApi);
@@ -23,7 +39,8 @@ describe('honest landing statistics', () => {
     expect(within(screen.getByText('graph nodes').parentElement!).getByText('0')).toBeTruthy();
     expect(within(screen.getByText('graph relationships').parentElement!).getByText('0')).toBeTruthy();
     expect(screen.queryByText(/10,000\+|27,132|80,107/)).toBeNull();
-    expect(screen.getByText(/decorative globe/)).toBeTruthy();
+    expect(screen.getByText(/decorative globe/i).tagName).toBe('FIGCAPTION');
+    expect(screen.queryByText(/not telemetry/i)).toBeNull();
   });
 
   it('keeps initial/unavailable counts unknown and offers actual retry', async () => {

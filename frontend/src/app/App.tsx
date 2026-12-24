@@ -2,6 +2,7 @@ import { SystemHealth } from '../features/operations/pages/SystemHealth';
 import { ReaderDashboard } from '../features/articles/pages/ReaderDashboard';
 import { Landing } from '../features/landing/pages/Landing';
 import { CollectionPreview } from '../features/landing/pages/CollectionPreview';
+import { RamPriceInvestigation } from '../features/landing/pages/RamPriceInvestigation';
 import { SignIn } from '../features/account/pages/SignIn';
 import { DeveloperUpload } from '../features/publishing/pages/DeveloperUpload';
 import { DeveloperConsole } from '../features/developer/pages/DeveloperConsole';
@@ -38,6 +39,7 @@ function WorkspaceApp() {
 
   let page;
   if (route.kind === 'landing') page = <Landing />;
+  else if (route.kind === 'public-ram-prices') page = <RamPriceInvestigation view={route.view} />;
   else if (route.kind === 'public-preview') page = <CollectionPreview view={route.view} articleId={route.articleId} fromMap={route.fromMap} />;
   else if (route.kind === 'public-project') page = <PublicProjectLab />;
   else if (!user) page = <SignIn />;
