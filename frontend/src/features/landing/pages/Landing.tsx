@@ -43,14 +43,10 @@ export function Landing() {
             <a href="#public-features" className="inline-flex items-center gap-2 py-2 text-sm underline underline-offset-4">See features <ArrowDown size={14} aria-hidden="true" /></a>
           </div>
         </div>
-        <div className="relative hidden min-w-0 place-items-center border border-hermes-bone/15 bg-hermes-panel-deep md:grid">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(165,14,29,.25),transparent_67%)]" />
-          <div aria-hidden="true" className="pointer-events-none absolute inset-[10%] border border-hermes-bone/10" />
-          <figure className="relative grid w-full max-w-[420px] gap-1 px-3 pb-5 pt-2">
-            <AsciiGlobe className="relative aspect-square w-full" />
-            <figcaption className="text-center text-[10px] uppercase tracking-widest text-hermes-bone/65">Decorative globe · illustration only</figcaption>
-          </figure>
-        </div>
+        <figure className="hidden w-full min-w-0 max-w-[420px] justify-self-center gap-1 px-3 pb-5 pt-2 md:grid">
+          <AsciiGlobe className="relative aspect-square w-full" />
+          <figcaption className="text-center text-[10px] uppercase tracking-widest text-hermes-bone/65">Decorative globe · illustration only</figcaption>
+        </figure>
       </section>
       <LandingShowcase signedIn={Boolean(user)} readOnly={user?.role === 'viewer'} />
       <section aria-labelledby="reading-results" className="border-y border-hermes-bone/15 bg-hermes-panel-deep">
