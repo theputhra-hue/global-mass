@@ -18,7 +18,7 @@ const payload = {
 };
 
 it('lets a signed-out visitor follow RAM prices to both primary reports without requesting workspace data', async () => {
-  const requests = mockApi(() => { throw new Error('The public case should not request workspace data'); });
+  const requests = mockApi(() => new Response(JSON.stringify({ release: null, published_at: null, summary: null })));
   window.history.replaceState(null, '', '/#/');
   renderWithClient(<App />);
   const topic = screen.getByRole('link', { name: 'Try the RAM prices investigation' });
@@ -39,7 +39,8 @@ it('lets a signed-out visitor follow RAM prices to both primary reports without 
 
   window.location.hash = screen.getByRole('link', { name: 'Back to RAM prices' }).getAttribute('href')!;
   expect(await screen.findByRole('heading', { name: 'RAM prices', level: 1 })).toBeTruthy();
-  expect(requests).not.toHaveBeenCalled();
+  expect(requests).toHaveBeenCalledTimes(1);
+  expect(String(requests.mock.calls[0][0]).endsWith('/preview/results')).toBe(true);
 });
 
 it('lets a signed-out visitor search the fixed preview and open an original source', async () => {

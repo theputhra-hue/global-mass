@@ -48,6 +48,7 @@
     "GET /api/v1/operations/metrics",
     "GET /api/v1/preprocessing/status",
     "GET /api/v1/preview/collection",
+    "GET /api/v1/preview/results",
     "GET /api/v1/project/lab",
     "GET /api/v1/publications",
     "GET /api/v1/publications/access",

@@ -6,6 +6,7 @@ import { fetchDashboard } from '../../../shared/api/dashboard';
 import { AsciiGlobe } from '../../../shared/ui/decorative/AsciiGlobe';
 import { QueryError } from '../../../shared/ui/QueryError';
 import { LandingShowcase } from '../components/LandingShowcase';
+import { Findings } from '../components/Findings';
 
 export function Landing() {
   const { user } = useSession();
@@ -27,6 +28,7 @@ export function Landing() {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-8">
         <a href="#/" className="font-display text-4xl">GMEE</a>
         <nav className="flex items-center gap-4 sm:gap-6" aria-label="Main navigation">
+          <a href="#/results" className="py-2 text-sm text-hermes-bone hover:underline">Results</a>
           <a href="#/preview/map" className="hidden py-2 text-sm text-hermes-bone/75 hover:text-hermes-bone sm:inline-block">Story map</a>
           <a href={user ? '#/dashboard' : '#/signin'} className="btn-outline-dark">{user ? 'Open workspace' : 'Sign in'} <ArrowRight size={16} aria-hidden="true" /></a>
         </nav>
@@ -48,6 +50,7 @@ export function Landing() {
           <figcaption className="text-center text-[10px] uppercase tracking-widest text-hermes-bone/65">Decorative globe · illustration only</figcaption>
         </figure>
       </section>
+      <Findings />
       <LandingShowcase signedIn={Boolean(user)} readOnly={user?.role === 'viewer'} />
       <section aria-labelledby="reading-results" className="border-y border-hermes-bone/15 bg-hermes-panel-deep">
         <div className="mx-auto max-w-7xl space-y-3 px-4 py-8 sm:px-8">

@@ -4,10 +4,15 @@ import { Landing } from '../src/features/landing/pages/Landing';
 import { emptyDashboardApi, jsonResponse, mockApi, renderWithClient, zeroDashboard, signInFixture } from './helpers';
 
 describe('honest landing statistics', () => {
-  it('keeps signed-out visitors on sign-in links without fetching corpus data', () => {
-    const fetch = mockApi(() => { throw new Error('Anonymous landing must not fetch private workspace data'); });
+  it('requests only anonymous aggregate findings for signed-out visitors', async () => {
+    const fetch = mockApi(() => jsonResponse({ release: null, published_at: null, summary: null }));
     renderWithClient(<Landing />);
-    expect(fetch).not.toHaveBeenCalled();
+    await screen.findByText('There is no published article comparison yet.');
+    expect(fetch).toHaveBeenCalledTimes(1);
+    const [url, init] = fetch.mock.calls[0];
+    expect(String(url).endsWith('/preview/results')).toBe(true);
+    expect(new Headers(init?.headers).has('Authorization')).toBe(false);
+    expect(screen.getByRole('link', { name: 'Results' }).getAttribute('href')).toBe('#/results');
     expect(screen.getByText(/Browse the public preview without signing in/)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Explore the public preview' }).getAttribute('href')).toBe('#/preview');
     expect(screen.queryByText('Connecting to real dashboard metrics…')).toBeNull();

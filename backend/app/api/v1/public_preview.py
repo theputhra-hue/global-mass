@@ -1,8 +1,9 @@
-"""Read-only projection of a fixed slice of the active published archive."""
+"""Public release aggregates and a fixed, read-only article sample."""
+import asyncio
 from collections.abc import Sequence
 from typing import Any
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -14,9 +15,36 @@ from app.models.publication import (
     PublishedCityNetworkRow,
     PublishedCityRoadRow,
 )
+from app.services.publications.findings import IncompleteNetwork, published_findings
 
 router = APIRouter()
 PREVIEW_PERCENT = 10
+
+
+@router.get("/results")
+async def collection_results(
+    request: Request, response: Response, db: AsyncSession = Depends(get_db_session),
+) -> dict[str, Any]:
+    """Only the active release, with no private article IDs, titles or passages."""
+    response.headers["Cache-Control"] = "no-store"
+    head = await db.get(PublicationHead, 1)
+    if not head or head.run_id is None:
+        return {"release": None, "published_at": None, "summary": None}
+    # Immutable release rows allow a bounded, one-entry cache per worker. Check
+    # the head every time, including after a rollback. Never cache a failure.
+    state = request.app.state
+    if not hasattr(state, "findings_lock"):
+        state.findings_lock = asyncio.Lock()
+    async with state.findings_lock:
+        key = (head.run_id, head.revision)
+        if getattr(state, "findings_key", None) != key:
+            try:
+                state.findings_summary = await published_findings(db, head.run_id)
+            except IncompleteNetwork as exc:
+                raise HTTPException(503, "The published network is incomplete.") from exc
+            state.findings_key = key
+        return {"release": str(head.run_id), "published_at": head.published_at,
+                "summary": state.findings_summary}
 
 
 @router.get("/collection")
