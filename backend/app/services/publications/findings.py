@@ -102,7 +102,7 @@ async def published_findings(db: AsyncSession, release: UUID) -> dict[str, Any] 
         article.payload["article_map"]["basis"].as_string(),
     ).where(article.run_id == release))
     road = PublishedCityRoadRow
-    roads = await db.scalars(select(road.payload).where(
+    roads: Iterable[list[Any]] = await db.scalars(select(road.payload).where(
         road.run_id == release,
     ).order_by(road.ordinal))
     return summarize(
